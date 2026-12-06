@@ -2,6 +2,7 @@ package com.example.quickscan.camera.controller
 
 
 import android.content.Context
+import android.util.Log
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -80,6 +81,12 @@ class CameraController @Inject constructor(
         } catch (exception: Exception) {
             onError(exception)
         }
+    }
+
+
+    fun unbindCamera() {
+        Log.d("CameraController", "Camera unbind called")
+        cameraProvider?.unbindAll()
     }
 
 }

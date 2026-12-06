@@ -25,11 +25,28 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 
 import android.app.Activity
+import androidx.camera.view.PreviewView
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.LifecycleOwner
+import com.example.quickscan.camera.controller.CameraController
 
 @Composable
-fun ScannerScreen() {
+fun ScannerScreen(
+    cameraController: CameraController,
+    lifecycleOwner: LifecycleOwner
+) {
     val context = LocalContext.current
     val activity = context as? Activity
+
+    val previewView = remember {
+        PreviewView(context).apply {
+            scaleType = PreviewView.ScaleType.FILL_CENTER
+        }
+    }
+
+    var cameraError by remember {
+        mutableStateOf<String?>(null)
+    }
 
     var hasCameraPermission by rememberSaveable {
         mutableStateOf(
@@ -78,6 +95,14 @@ fun ScannerScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         if (hasCameraPermission) {
+            AndroidView(
+                factory = { previewView },
+                modifier = Modifier.fillMaxSize()
+            )
+
+            cameraError?.let { error ->
+                Text(text = error)
+            }
             Text("Camera permission granted!")
             Text("Camera preview will be implemented next.")
         } else {
@@ -108,6 +133,44 @@ fun ScannerScreen() {
             ) {
                 Text("Enable Camera")
             }
+        }
+    }
+
+    DisposableEffect(
+        hasCameraPermission,
+        previewView,
+        lifecycleOwner
+    ) {
+        var isActive = true
+
+        if (hasCameraPermission ) {
+            cameraController.initialize(
+                onInitialized = {
+                    if (isActive) {
+                        cameraController.bindCamera(
+                            lifecycleOwner = lifecycleOwner,
+                            previewView = previewView,
+                            onError = { exception ->
+                                if (isActive) {
+                                    cameraError = exception.message
+                                        ?: "Unable to start camera"
+                                }
+                            }
+                        )
+                    }
+                },
+                onError = { exception ->
+                    if (isActive) {
+                        cameraError = exception.message
+                            ?: "Camera initialization failed"
+                    }
+                }
+            )
+        }
+
+        onDispose {
+            isActive = false
+            cameraController.unbindCamera()
         }
     }
 

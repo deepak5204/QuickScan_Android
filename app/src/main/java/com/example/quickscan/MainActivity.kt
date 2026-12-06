@@ -1,6 +1,7 @@
 package com.example.quickscan
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,19 +12,33 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.quickscan.camera.controller.CameraController
 import com.example.quickscan.presentation.scanner.ScannerScreen
 import com.example.quickscan.ui.theme.QuickScanTheme
 import dagger.hilt.android.AndroidEntryPoint
+import jakarta.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var cameraController: CameraController
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             QuickScanTheme {
-                ScannerScreen()
+                ScannerScreen(
+                    cameraController = cameraController,
+                    lifecycleOwner = this
+                )
             }
         }
+    }
+
+    override fun onDestroy() {
+        Log.d("CameraController", "Activity destroyed")
+        super.onDestroy()
     }
 }
