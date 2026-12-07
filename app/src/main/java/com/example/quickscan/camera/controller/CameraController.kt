@@ -57,7 +57,10 @@ class CameraController @Inject constructor(
         )
     }
 
-
+    private fun releaseAnalysisExecutor() {
+        analysisExecutor?.shutdown()
+        analysisExecutor = null
+    }
 
     fun bindCamera(
         lifecycleOwner: LifecycleOwner,
@@ -113,16 +116,18 @@ class CameraController @Inject constructor(
             )
 
         } catch (exception: Exception) {
+            cameraProvider?.unbindAll()
+            releaseAnalysisExecutor()
             onError(exception)
         }
     }
 
 
     fun unbindCamera() {
-        Log.d("CameraController", "Camera unbind called")
         cameraProvider?.unbindAll()
-        analysisExecutor?.shutdown()
-        analysisExecutor = null
+        releaseAnalysisExecutor()
     }
 
 }
+
+
