@@ -8,11 +8,13 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.example.quickscan.camera.barcode.BarcodeMapper
 import com.example.quickscan.camera.barcode.BarcodeScannerClient
+import com.example.quickscan.domain.model.ScanResult
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.atomic.AtomicReference
 
 class FrameAnalyzer(
-    private val barcodeScannerClient: BarcodeScannerClient
+    private val barcodeScannerClient: BarcodeScannerClient,
+    private val onBarcodeDetected: (ScanResult) -> Unit
 ) : ImageAnalysis.Analyzer {
 
     private val lastDetectedValue = AtomicReference<String?>(null)
@@ -52,12 +54,13 @@ class FrameAnalyzer(
                             )
 
                             if (previousValue != scanResult.rawValue) {
+                                onBarcodeDetected(scanResult)
                                 Log.d(
                                     "FrameAnalyzer", """
-                                Barcode detected
-                                Value: ${scanResult.rawValue}
-                                Format: ${scanResult.format}
-                                """.trimIndent()
+                                    Barcode detected
+                                    Value: ${scanResult.rawValue}
+                                    Format: ${scanResult.format}
+                                    """.trimIndent()
                                 )
                             }
                         }

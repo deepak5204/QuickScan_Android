@@ -19,6 +19,7 @@ import androidx.camera.view.PreviewView
 import androidx.lifecycle.LifecycleOwner
 import com.example.quickscan.camera.analysis.FrameAnalyzer
 import com.example.quickscan.camera.barcode.BarcodeScannerClient
+import com.example.quickscan.domain.model.ScanResult
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -67,7 +68,8 @@ class CameraController @Inject constructor(
     fun bindCamera(
         lifecycleOwner: LifecycleOwner,
         previewView: PreviewView,
-        onError: (Throwable) -> Unit
+        onError: (Throwable) -> Unit,
+        onBarcodeDetected: (ScanResult) -> Unit
     ) {
         try {
             val provider = cameraProvider
@@ -100,7 +102,10 @@ class CameraController @Inject constructor(
 
             imageAnalysis.setAnalyzer(
                 executor,
-                FrameAnalyzer(barcodeScannerClient)
+                FrameAnalyzer(
+                    barcodeScannerClient = barcodeScannerClient,
+                    onBarcodeDetected = onBarcodeDetected
+                )
             )
 
             // Connect Preview use case to PreviewView

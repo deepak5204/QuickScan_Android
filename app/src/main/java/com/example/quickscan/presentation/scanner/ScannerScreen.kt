@@ -28,12 +28,14 @@ import android.app.Activity
 import androidx.camera.view.PreviewView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quickscan.camera.controller.CameraController
 
 @Composable
 fun ScannerScreen(
     cameraController: CameraController,
-    lifecycleOwner: LifecycleOwner
+    lifecycleOwner: LifecycleOwner,
+    viewModel: ScanViewModel
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -87,24 +89,35 @@ fun ScannerScreen(
                 ) == PackageManager.PERMISSION_GRANTED
         }
 
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (hasCameraPermission) {
             AndroidView(
                 factory = { previewView },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxSize()
             )
 
             cameraError?.let { error ->
                 Text(text = error)
             }
-            Text("Camera permission granted!")
-            Text("Camera preview will be implemented next.")
+
+            uiState.latestScan?.let { scan ->
+                Column {
+                    Text("Barcode detected")
+                    Text("Value: ${scan.rawValue}")
+                    Text("Format: ${scan.format}")
+                }
+            } ?: Text("Point your camera at a QR code or barcode")
+
         } else {
             Text("Camera permission is required to scan QR codes and barcodes.")
 
@@ -150,6 +163,9 @@ fun ScannerScreen(
                         cameraController.bindCamera(
                             lifecycleOwner = lifecycleOwner,
                             previewView = previewView,
+                            onBarcodeDetected = { scanResult ->
+                                viewModel.onBarcodeDetected(scanResult)
+                            },
                             onError = { exception ->
                                 if (isActive) {
                                     cameraError = exception.message
