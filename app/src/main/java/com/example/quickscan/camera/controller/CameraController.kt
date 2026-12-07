@@ -18,12 +18,14 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.view.PreviewView
 import androidx.lifecycle.LifecycleOwner
 import com.example.quickscan.camera.analysis.FrameAnalyzer
+import com.example.quickscan.camera.barcode.BarcodeScannerClient
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 @Singleton
 class CameraController @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val barcodeScannerClient: BarcodeScannerClient
 ) {
 
     private var cameraProvider: ProcessCameraProvider? = null
@@ -98,7 +100,7 @@ class CameraController @Inject constructor(
 
             imageAnalysis.setAnalyzer(
                 executor,
-                FrameAnalyzer()
+                FrameAnalyzer(barcodeScannerClient)
             )
 
             // Connect Preview use case to PreviewView
