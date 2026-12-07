@@ -3,6 +3,7 @@ package com.example.quickscan.camera.controller
 
 import android.content.Context
 import android.util.Log
+import android.util.Size
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -10,9 +11,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.view.PreviewView
 import androidx.lifecycle.LifecycleOwner
+import com.example.quickscan.camera.analysis.FrameAnalyzer
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 @Singleton
 class CameraController @Inject constructor(
@@ -20,6 +27,8 @@ class CameraController @Inject constructor(
 ) {
 
     private var cameraProvider: ProcessCameraProvider? = null
+
+    private var analysisExecutor: ExecutorService? = null
 
     fun initialize(
         onInitialized: () -> Unit,
@@ -65,6 +74,30 @@ class CameraController @Inject constructor(
             val preview = Preview.Builder()
                 .build()
 
+            val resolutionSelector = ResolutionSelector.Builder()
+                .setResolutionStrategy(
+                    ResolutionStrategy(
+                        Size(1280, 720),
+                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                    )
+                )
+                .build()
+
+            val imageAnalysis = ImageAnalysis.Builder()
+                .setResolutionSelector(resolutionSelector)
+                .setBackpressureStrategy(
+                    ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
+                )
+                .build()
+
+            val executor = Executors.newSingleThreadExecutor()
+            analysisExecutor = executor
+
+            imageAnalysis.setAnalyzer(
+                executor,
+                FrameAnalyzer()
+            )
+
             // Connect Preview use case to PreviewView
             preview.surfaceProvider = previewView.surfaceProvider
 
@@ -75,7 +108,8 @@ class CameraController @Inject constructor(
             provider.bindToLifecycle(
                 lifecycleOwner,
                 cameraSelector,
-                preview
+                preview,
+                imageAnalysis
             )
 
         } catch (exception: Exception) {
@@ -87,6 +121,8 @@ class CameraController @Inject constructor(
     fun unbindCamera() {
         Log.d("CameraController", "Camera unbind called")
         cameraProvider?.unbindAll()
+        analysisExecutor?.shutdown()
+        analysisExecutor = null
     }
 
 }
