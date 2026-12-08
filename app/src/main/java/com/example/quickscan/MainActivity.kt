@@ -13,7 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import com.example.quickscan.camera.controller.CameraController
+import com.example.quickscan.presentation.navigation.QuickScanNavHost
 import com.example.quickscan.presentation.scanner.ScanViewModel
 import com.example.quickscan.presentation.scanner.ScannerScreen
 import com.example.quickscan.ui.theme.QuickScanTheme
@@ -30,10 +32,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             QuickScanTheme {
-                ScannerScreen(
+                val navController = rememberNavController()
+
+                QuickScanNavHost(
+                    navController = navController,
                     cameraController = cameraController,
                     lifecycleOwner = this,
                     viewModel = viewModel

@@ -2,6 +2,7 @@ package com.example.quickscan.data.repository
 
 import com.example.quickscan.data.local.dao.ScanHistoryDao
 import com.example.quickscan.data.local.entity.ScanHistoryEntity
+import com.example.quickscan.domain.model.ScanHistory
 import com.example.quickscan.domain.model.ScanResult
 import com.example.quickscan.domain.repository.ScanHistoryRepository
 import kotlinx.coroutines.flow.Flow
@@ -20,12 +21,14 @@ class ScanHistoryRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getAllScans(): Flow<List<ScanResult>> {
+    override fun getAllScans(): Flow<List<ScanHistory>> {
         return scanHistoryDao.getAllScans().map { entities ->
             entities.map { entity ->
-                ScanResult(
+                ScanHistory(
+                    id = entity.id,
                     rawValue = entity.rawValue,
-                    format = entity.format
+                    format = entity.format,
+                    scannedAt = entity.scannedAt
                 )
             }
         }

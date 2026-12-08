@@ -19,6 +19,21 @@ class ScanViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ScanUiState())
     val uiState: StateFlow<ScanUiState> = _uiState.asStateFlow()
 
+    init {
+        observeScanHistory()
+    }
+
+    private fun observeScanHistory() {
+        viewModelScope.launch {
+            scanHistoryRepository.getAllScans().collect { history ->
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        scanHistory = history
+                    )
+                }
+            }
+        }
+    }
     fun onBarcodeDetected(scanResult: ScanResult) {
         _uiState.update { currentState ->
             currentState.copy(
@@ -28,6 +43,12 @@ class ScanViewModel @Inject constructor(
 
         viewModelScope.launch {
             scanHistoryRepository.saveScan(scanResult)
+        }
+    }
+
+    fun deleteScan(scanId: Long) {
+        viewModelScope.launch {
+            scanHistoryRepository.deleteScan(scanId)
         }
     }
 }

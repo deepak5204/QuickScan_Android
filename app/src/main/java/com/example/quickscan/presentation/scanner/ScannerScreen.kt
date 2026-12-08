@@ -29,13 +29,16 @@ import androidx.camera.view.PreviewView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.quickscan.camera.controller.CameraController
+import com.example.quickscan.domain.model.ScanHistory
 
 @Composable
 fun ScannerScreen(
     cameraController: CameraController,
     lifecycleOwner: LifecycleOwner,
-    viewModel: ScanViewModel
+    viewModel: ScanViewModel,
+    onOpenHistory: () -> Unit
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
