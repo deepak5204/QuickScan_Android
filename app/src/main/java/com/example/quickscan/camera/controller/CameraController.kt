@@ -30,8 +30,7 @@ class CameraController @Inject constructor(
     private var analysisExecutor: ExecutorService? = null
 
     fun initialize(
-        onInitialized: () -> Unit,
-        onError: (Throwable) -> Unit
+        onInitialized: () -> Unit, onError: (Throwable) -> Unit
     ) {
         val existingProvider = cameraProvider
 
@@ -40,8 +39,7 @@ class CameraController @Inject constructor(
             return
         }
 
-        val cameraProviderFuture =
-            ProcessCameraProvider.getInstance(context)
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
 
         cameraProviderFuture.addListener(
             {
@@ -51,8 +49,7 @@ class CameraController @Inject constructor(
                 } catch (exception: Exception) {
                     onError(exception)
                 }
-            },
-            ContextCompat.getMainExecutor(context)
+            }, ContextCompat.getMainExecutor(context)
         )
     }
 
@@ -71,41 +68,33 @@ class CameraController @Inject constructor(
         onNoBarcodeDetected: () -> Unit = {}
     ) {
         try {
-            val provider = cameraProvider
-                ?: throw IllegalStateException(
-                    "CameraProvider is not initialized"
-                )
+            val provider = cameraProvider ?: throw IllegalStateException(
+                "CameraProvider is not initialized"
+            )
 
             // Unbind prior use cases and stop any previous analyzer executor
             provider.unbindAll()
             releaseAnalysisExecutor()
 
             // Configure Preview use case
-            val preview = Preview.Builder()
-                .build()
+            val preview = Preview.Builder().build()
 
-            val resolutionSelector = ResolutionSelector.Builder()
-                .setResolutionStrategy(
-                    ResolutionStrategy(
-                        Size(1280, 720),
-                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
-                    )
+            val resolutionSelector = ResolutionSelector.Builder().setResolutionStrategy(
+                ResolutionStrategy(
+                    Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
                 )
-                .build()
+            ).build()
 
-            val imageAnalysis = ImageAnalysis.Builder()
-                .setResolutionSelector(resolutionSelector)
+            val imageAnalysis = ImageAnalysis.Builder().setResolutionSelector(resolutionSelector)
                 .setBackpressureStrategy(
                     ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
-                )
-                .build()
+                ).build()
 
             val executor = Executors.newSingleThreadExecutor()
             analysisExecutor = executor
 
             imageAnalysis.setAnalyzer(
-                executor,
-                FrameAnalyzer(
+                executor, FrameAnalyzer(
                     barcodeScannerClient = barcodeScannerClient,
                     previewViewProvider = { previewView.width to previewView.height },
                     scanBoxFraction = scanBoxFraction,
@@ -123,10 +112,7 @@ class CameraController @Inject constructor(
 
             // Bind camera to lifecycle
             provider.bindToLifecycle(
-                lifecycleOwner,
-                cameraSelector,
-                preview,
-                imageAnalysis
+                lifecycleOwner, cameraSelector, preview, imageAnalysis
             )
 
         } catch (exception: Exception) {

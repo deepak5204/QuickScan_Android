@@ -7,9 +7,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.quickscan.camera.controller.CameraController
-import com.example.quickscan.presentation.history.ScanHistoryScreen
-import com.example.quickscan.presentation.scanner.ScanViewModel
-import com.example.quickscan.presentation.scanner.ScannerScreen
+import com.example.quickscan.presentation.screen.ScanHistoryScreen
+import com.example.quickscan.presentation.ScanViewModel
+import com.example.quickscan.presentation.screen.ScannerScreen
 import androidx.compose.runtime.collectAsState
 
 

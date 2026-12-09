@@ -1,4 +1,4 @@
-package com.example.quickscan.presentation.history
+package com.example.quickscan.presentation.screen
 
 
 

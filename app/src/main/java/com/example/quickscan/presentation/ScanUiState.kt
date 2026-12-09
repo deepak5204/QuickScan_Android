@@ -1,4 +1,4 @@
-package com.example.quickscan.presentation.scanner
+package com.example.quickscan.presentation
 
 import com.example.quickscan.domain.model.ScanHistory
 import com.example.quickscan.domain.model.ScanResult

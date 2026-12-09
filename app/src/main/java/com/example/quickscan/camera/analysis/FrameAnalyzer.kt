@@ -83,8 +83,7 @@ class FrameAnalyzer(
                             if (previousValue != scanResult.rawValue) {
                                 postToMain { onBarcodeDetected(scanResult) }
                                 Log.d(
-                                    "FrameAnalyzer",
-                                    """
+                                    "FrameAnalyzer", """
                                     Barcode detected inside frame
                                     Value: ${scanResult.rawValue}
                                     Format: ${scanResult.format}
@@ -94,9 +93,7 @@ class FrameAnalyzer(
                         }
                     } else {
                         Log.e(
-                            "FrameAnalyzer",
-                            "Barcode processing failed",
-                            result.exception
+                            "FrameAnalyzer", "Barcode processing failed", result.exception
                         )
                     }
                 } finally {
@@ -105,9 +102,7 @@ class FrameAnalyzer(
             }
         } catch (exception: Exception) {
             Log.e(
-                "FrameAnalyzer",
-                "Frame processing failed",
-                exception
+                "FrameAnalyzer", "Frame processing failed", exception
             )
         } finally {
             // Close immediately only if ML Kit did not receive the frame.
@@ -125,20 +120,13 @@ class FrameAnalyzer(
         previewHeight: Int,
         scanBoxFraction: Float
     ): Boolean {
-        if (
-            boundingBox == null ||
-            imageWidth <= 0 ||
-            imageHeight <= 0 ||
-            previewWidth <= 0 ||
-            previewHeight <= 0
-        ) {
+        if (boundingBox == null || imageWidth <= 0 || imageHeight <= 0 || previewWidth <= 0 || previewHeight <= 0) {
             return false
         }
 
         // Matches PreviewView.ScaleType.FILL_CENTER
         val scale = maxOf(
-            previewWidth.toFloat() / imageWidth,
-            previewHeight.toFloat() / imageHeight
+            previewWidth.toFloat() / imageWidth, previewHeight.toFloat() / imageHeight
         )
         val offsetX = (imageWidth * scale - previewWidth) / 2f
         val offsetY = (imageHeight * scale - previewHeight) / 2f

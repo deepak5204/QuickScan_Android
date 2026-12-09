@@ -1,4 +1,4 @@
-package com.example.quickscan.presentation.scanner
+package com.example.quickscan.presentation.screen
 
 import android.Manifest
 import android.app.Activity
@@ -75,6 +75,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quickscan.camera.controller.CameraController
+import com.example.quickscan.presentation.ScanViewModel
 
 @Composable
 fun ScannerScreen(
@@ -99,8 +100,7 @@ fun ScannerScreen(
     var hasCameraPermission by rememberSaveable {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.CAMERA
+                context, Manifest.permission.CAMERA
             ) == PackageManager.PERMISSION_GRANTED
         )
     }
@@ -109,23 +109,19 @@ fun ScannerScreen(
     var showRationaleDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
 
-    val permissionLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { isGranted ->
-            hasCameraPermission = isGranted
-        }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        hasCameraPermission = isGranted
+    }
 
-    val settingsLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) {
-            hasCameraPermission =
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.CAMERA
-                ) == PackageManager.PERMISSION_GRANTED
-        }
+    val settingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        hasCameraPermission = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+    }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -137,14 +133,12 @@ fun ScannerScreen(
         ) {
             // 1. Full-screen Live Camera Feed
             AndroidView(
-                factory = { previewView },
-                modifier = Modifier.fillMaxSize()
+                factory = { previewView }, modifier = Modifier.fillMaxSize()
             )
 
             // 2. Dimmed Overlay with Clear Scanning Cutout & Border
             ScannerOverlayReticle(
-                isCodeOutsideFrame = isCodeOutsideFrame,
-                modifier = Modifier.fillMaxSize()
+                isCodeOutsideFrame = isCodeOutsideFrame, modifier = Modifier.fillMaxSize()
             )
 
             // 3. Top Floating Bar (Status + History Shortcut)
@@ -174,13 +168,11 @@ fun ScannerScreen(
                 FilledTonalIconButton(
                     onClick = onOpenHistory,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = Color.Black.copy(alpha = 0.55f),
-                        contentColor = Color.White
+                        containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.History,
-                        contentDescription = "Scan History"
+                        imageVector = Icons.Rounded.History, contentDescription = "Scan History"
                     )
                 }
             }
@@ -196,11 +188,9 @@ fun ScannerScreen(
             ) {
                 cameraError?.let { error ->
                     Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
+                        shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer
-                        ),
-                        modifier = Modifier
+                        ), modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
                     ) {
@@ -231,8 +221,7 @@ fun ScannerScreen(
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
                         modifier = Modifier.fillMaxWidth()
-                    )
-                    {
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -278,8 +267,7 @@ fun ScannerScreen(
                             FilledTonalIconButton(
                                 onClick = {
                                     clipboardManager.setText(AnnotatedString(scan.rawValue))
-                                },
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                }, colors = IconButtonDefaults.filledTonalIconButtonColors(
                                     containerColor = Color(0xFFEFF6FF),
                                     contentColor = Color(0xFF2563EB)
                                 )
@@ -322,8 +310,7 @@ fun ScannerScreen(
     } else {
         // Polished Empty / Permission Request State
         Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Color(0xFFF8FAFC)
+            modifier = Modifier.fillMaxSize(), color = Color(0xFFF8FAFC)
         ) {
             Column(
                 modifier = Modifier
@@ -370,10 +357,9 @@ fun ScannerScreen(
                 Button(
                     onClick = {
                         when {
-                            hasRequestedPermission &&
-                                    activity?.shouldShowRequestPermissionRationale(
-                                        Manifest.permission.CAMERA
-                                    ) == true -> {
+                            hasRequestedPermission && activity?.shouldShowRequestPermissionRationale(
+                                Manifest.permission.CAMERA
+                            ) == true -> {
                                 showRationaleDialog = true
                             }
 
@@ -406,52 +392,44 @@ fun ScannerScreen(
     }
 
     DisposableEffect(
-        hasCameraPermission,
-        previewView,
-        lifecycleOwner
+        hasCameraPermission, previewView, lifecycleOwner
     ) {
         var isActive = true
 
         if (hasCameraPermission) {
-            cameraController.initialize(
-                onInitialized = {
-                    if (isActive) {
-                        cameraController.bindCamera(
-                            lifecycleOwner = lifecycleOwner,
-                            previewView = previewView,
-                            scanBoxFraction = 0.66f,
-                            onBarcodeDetected = { scanResult ->
-                                if (isActive) {
-                                    isCodeOutsideFrame = false
-                                    viewModel.onBarcodeDetected(scanResult)
-                                }
-                            },
-                            onBarcodeOutsideFrame = {
-                                if (isActive) {
-                                    isCodeOutsideFrame = true
-                                }
-                            },
-                            onNoBarcodeDetected = {
-                                if (isActive) {
-                                    isCodeOutsideFrame = false
-                                }
-                            },
-                            onError = { exception ->
-                                if (isActive) {
-                                    cameraError = exception.message
-                                        ?: "Unable to start camera"
-                                }
+            cameraController.initialize(onInitialized = {
+                if (isActive) {
+                    cameraController.bindCamera(
+                        lifecycleOwner = lifecycleOwner,
+                        previewView = previewView,
+                        scanBoxFraction = 0.66f,
+                        onBarcodeDetected = { scanResult ->
+                            if (isActive) {
+                                isCodeOutsideFrame = false
+                                viewModel.onBarcodeDetected(scanResult)
                             }
-                        )
-                    }
-                },
-                onError = { exception ->
-                    if (isActive) {
-                        cameraError = exception.message
-                            ?: "Camera initialization failed"
-                    }
+                        },
+                        onBarcodeOutsideFrame = {
+                            if (isActive) {
+                                isCodeOutsideFrame = true
+                            }
+                        },
+                        onNoBarcodeDetected = {
+                            if (isActive) {
+                                isCodeOutsideFrame = false
+                            }
+                        },
+                        onError = { exception ->
+                            if (isActive) {
+                                cameraError = exception.message ?: "Unable to start camera"
+                            }
+                        })
                 }
-            )
+            }, onError = { exception ->
+                if (isActive) {
+                    cameraError = exception.message ?: "Camera initialization failed"
+                }
+            })
         }
 
         onDispose {
@@ -470,8 +448,7 @@ fun ScannerScreen(
                     onClick = {
                         showRationaleDialog = false
                         permissionLauncher.launch(Manifest.permission.CAMERA)
-                    }
-                ) {
+                    }) {
                     Text("Continue")
                 }
             },
@@ -479,8 +456,7 @@ fun ScannerScreen(
                 TextButton(onClick = { showRationaleDialog = false }) {
                     Text("Cancel")
                 }
-            }
-        )
+            })
     }
 
     if (showSettingsDialog) {
@@ -497,8 +473,7 @@ fun ScannerScreen(
                             Uri.fromParts("package", context.packageName, null)
                         )
                         settingsLauncher.launch(intent)
-                    }
-                ) {
+                    }) {
                     Text("Open Settings")
                 }
             },
@@ -506,15 +481,13 @@ fun ScannerScreen(
                 TextButton(onClick = { showSettingsDialog = false }) {
                     Text("Cancel")
                 }
-            }
-        )
+            })
     }
 }
 
 @Composable
 private fun ScannerOverlayReticle(
-    isCodeOutsideFrame: Boolean,
-    modifier: Modifier = Modifier
+    isCodeOutsideFrame: Boolean, modifier: Modifier = Modifier
 ) {
     val borderColor = if (isCodeOutsideFrame) {
         Color(0xFFFBBF24)
@@ -525,8 +498,7 @@ private fun ScannerOverlayReticle(
     Canvas(
         modifier = modifier.graphicsLayer {
             compositingStrategy = CompositingStrategy.Offscreen
-        }
-    ) {
+        }) {
         val boxSize = size.minDimension * 0.66f
         val left = (size.width - boxSize) / 2f
         val top = (size.height - boxSize) / 2f

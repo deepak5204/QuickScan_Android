@@ -1,4 +1,4 @@
-package com.example.quickscan.presentation.scanner
+package com.example.quickscan.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

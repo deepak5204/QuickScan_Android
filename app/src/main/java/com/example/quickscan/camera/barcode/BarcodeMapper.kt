@@ -8,8 +8,7 @@ object BarcodeMapper {
 
     fun map(barcode: Barcode): ScanResult? {
 
-        val rawValue = barcode.rawValue
-            ?: return null
+        val rawValue = barcode.rawValue ?: return null
 
         val format = when (barcode.format) {
             Barcode.FORMAT_QR_CODE -> "QR Code"
@@ -21,8 +20,7 @@ object BarcodeMapper {
         }
 
         return ScanResult(
-            rawValue = rawValue,
-            format = format
+            rawValue = rawValue, format = format
         )
     }
 }
