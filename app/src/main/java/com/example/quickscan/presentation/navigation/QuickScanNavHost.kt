@@ -7,7 +7,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.quickscan.camera.controller.CameraController
-import com.example.quickscan.presentation.HomeScreen
 import com.example.quickscan.presentation.history.ScanHistoryScreen
 import com.example.quickscan.presentation.scanner.ScanViewModel
 import com.example.quickscan.presentation.scanner.ScannerScreen
@@ -24,19 +23,8 @@ fun QuickScanNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ScreenRoute.Home.route
+        startDestination = ScreenRoute.Scanner.route
     ){
-
-        composable(ScreenRoute.Home.route) {
-            HomeScreen(
-                onStartScanning = {
-                    navController.navigate(ScreenRoute.Scanner.route)
-                },
-                onOpenHistory = {
-                    navController.navigate(ScreenRoute.History.route)
-                }
-            )
-        }
 
         composable(ScreenRoute.Scanner.route) {
             ScannerScreen(
