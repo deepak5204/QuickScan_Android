@@ -34,8 +34,42 @@ The application is designed to provide a simple, fast, and offline scanning expe
 
 QuickScan follows **MVVM with a lightweight Clean Architecture approach**.
 
+## 📂 Project Structure
+
 ```text
+com.example.quickscan/
+│
+├── app/
+│   └── QuickScanApp.kt
+│
+├── camera/
+│   ├── analysis/
+│   ├── barcode/
+│   └── controller/
+│
+├── data/
+│   ├── local/
+│   │   ├── dao/
+│   │   └── entity/
+│   └── repository/
+│
+├── di/
+│   ├── DatabaseModule.kt
+│   └── RepositoryModule.kt
+│
+├── domain/
+│   ├── model/
+│   └── repository/
+│
+├── presentation/
+│   ├── navigation/
+│   ├── screen/
+│   ├── ScanUiState.kt
+│   └── ScanViewModel.kt
+│
+└── MainActivity.kt
 ```
+
 
 ### Camera Processing Pipeline
 
